@@ -1,0 +1,52 @@
+﻿@model internshiproject.Models.Visitor
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">Ziyaretçi Kaydını Güncelle</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger shadow-sm mb-3" role="alert">
+                    <h6 class="alert-heading fw-bold mb-1">
+                        <i class="bi bi-shield-fill-exclamation me-2"></i>İşlem Başarısız!
+                    </h6>
+                    <div asp-validation-summary="ModelOnly" class="mb-0 small"></div>
+                </div>
+            }
+            <form asp-action="Edit" method="post">
+
+                <input type="hidden" asp-for="Id" />
+
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="TcNo" class="form-label">TC Kimlik No</label>
+                        <input type="text" asp-for="TcNo" class="form-control" maxlength="11" minlength="11" required />
+                        <span asp-validation-for="TcNo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="NameSurname" class="form-label">Ad Soyad</label>
+                        <input type="text" asp-for="NameSurname" class="form-control" />
+                        <span asp-validation-for="NameSurname" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PurposeVisit" class="form-label">Ziyaret Amacı</label>
+                        <input type="text" asp-for="PurposeVisit" class="form-control" />
+                        <span asp-validation-for="PurposeVisit" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success mt-3">
+                    <i class="bi bi-check-circle"></i> Kaydı Güncelle
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,64 @@
+﻿@model IEnumerable<internshiproject.Models.Visitor>
+
+@{
+    ViewData["Title"] = "Ziyaretçi Geçmişi";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Tüm Ziyaretçi Geçmişi</h2>
+
+        <a asp-controller="Visitor" asp-action="Index" class="btn btn-outline-primary">
+            Aktif Ziyaretçilere Dön
+        </a>
+    </div>
+    <form method="get" asp-controller="Visitor" asp-action="History" class="mb-4 mt-2">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" name="aramaMetni" class="form-control" placeholder="T.C. Kimlik No veya İsim ile arayın..." value="@Context.Request.Query["aramaMetni"]" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Ara
+                    </button>
+                    <a asp-action="History" class="btn btn-outline-secondary">Temizle</a>
+                </div>
+            </div>
+        </div>
+    </form>
+    <table class="table table-striped table-bordered mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>T.C. Kimlik No</th>
+                <th>Ad Soyad</th>
+                <th>Ziyaret Amacı</th>
+                <th>Giriş Saati</th>
+                <th>Çıkış Saati</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TcNo</td>
+                    <td class="text-break" style="max-width: 150px;">@item.NameSurname</td>
+                    <td class="text-break" style="max-width: 200px;">@item.PurposeVisit</td>
+                    <td>@item.EntryTime.ToString("dd.MM.yyyy HH:mm")</td>
+
+                    <td>@(item.ExitTime?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+
+                    <td>
+                        @if (item.IsCheckedOut)
+                        {
+                            <span class="badge bg-secondary">Çıkış Yaptı</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Halen İçeride</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

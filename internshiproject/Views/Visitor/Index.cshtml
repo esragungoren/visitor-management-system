@@ -1,0 +1,96 @@
+﻿@using internshiproject.Models
+@model List<Visitor> //Bu sayfaya, controller'dan bir kutu gelecek. O kutunun içinde Visitor türünden nesnelerin listesi olacak
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">Ziyaretçi Kayıt ve Takip Ekranı</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Yeni Ziyaretçi Ekle</h5> 
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-shield-fill-exclamation me-2"></i>
+                    <strong>İşlem Başarısız!</strong> @TempData["Hata"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form asp-action="Create" method="post">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">TC Kimlik No</label>
+                        <input type="text" name="TcNo" class="form-control"
+                               placeholder="TC Kimlik Giriniz"
+                               pattern="[0-9]+" maxlength="11" minlength="11" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Ad Soyad</label>
+                        <input type="text" name="NameSurname" class="form-control" maxlength="30" placeholder="Ad Soyad Giriniz" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Ziyaret Amacı</label>
+                        <input type="text" name="PurposeVisit" class="form-control" maxlength="50" placeholder="Örn: Toplantı, Evrak" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Ziyaretçi Ekle
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <h3 class="mb-3">Mevcut Ziyaretçiler</h3>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>TC Kimlik No</th>
+                    <th>Ad Soyad</th>
+                    <th>Ziyaret Amacı</th>
+                    <th>Giriş Saati</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var visitor in Model)
+                {
+                    <tr>
+                        <td>@visitor.TcNo</td>
+                        <td class="text-break" style="max-width: 150px;">@visitor.NameSurname</td>
+                        <td class="text-break" style="max-width: 200px;">@visitor.PurposeVisit</td>
+                        <td>@visitor.EntryTime.ToString("HH:mm dd.MM.yyyy")</td>
+                        <td>
+                            <form asp-action="Delete" asp-route-id="@visitor.Id" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Çıkış Yap</button>
+                                <!--[ValidateAntiForgeryToken] metoda eklediysen, o metoda giden isteğin mutlaka bir form üzerinden gelmesi lazım-->
+                            </form>
+                            <a asp-action="Edit" asp-route-id="@visitor.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Henüz kayıtlı ziyaretçi bulunmamaktadır.
+        </div>
+    }
+</div>
+
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["Basarili"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!--kullanıcı kutuyu boş bırakıp diğer kutuya geçtiği saniye butona bile basmadan, tarayıcı anında kırmızı hata mesajını çıkarır.-->
+<!-- Model, controller'dan gelen kategori listesi. Ama listede kaç tane kategori olduğunu bilmiyoruz — 3 tane mi, 50 tane mi? //foreach bize şunu sağlıyor: "Listedeki her bir eleman için, aşağıdaki HTML bloğunu bir kere daha çalıştır." //Derleyici, "şimdi C# mı yazıyorsun yoksa HTML mi?" karışmasın diye, C# kodunun başına 'et' işareti koyuyoruz. -->
